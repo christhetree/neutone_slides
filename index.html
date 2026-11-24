@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neutone at IRCAM Forum</title>
+<style>
+@font-face{font-family:"Outfit";src:url("assets/fonts/Outfit-Variable.ttf") format("truetype");font-weight:100 900;font-display:block}
+
+:root{
+  --bg:#EFEFEF; --ink:#1b1b1b; --ink2:#3E3E3E; --mute:#8b8b8b; --rule:#c8c8c8; --card:#e6e6e6;
+  --dark:#151515; --dark2:#232323;
+  --t-bg:#171c19; --t-panel:#1f2622; --t-sage:#9db7a3; --t-sage2:#5f7a67; --t-cream:#e7e9cf; --t-olive:#bfc995;
+  --ph:#ff2bd6;
+  --stage-w:1920; --stage-h:1080;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;overflow:hidden}
+body{font-family:"Outfit",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;cursor:default}
+body.hide-cursor{cursor:none}
+
+/* ---------- stage ---------- */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1920px;height:1080px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
+.slide.dark{background:var(--dark);color:#f2f2f2}
+.slide.terra{background:var(--t-bg);color:var(--t-cream)}
+.pad{position:absolute;inset:96px 120px 120px 120px}
+
+/* footer (injected) */
+.foot{position:absolute;left:120px;right:120px;bottom:44px;height:40px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-end;font-size:18px;color:var(--mute);z-index:5}
+.foot img{height:22px;opacity:.85}
+.dark .foot,.terra .foot{border-color:rgba(255,255,255,.18)}
+.dark .foot img,.terra .foot img{filter:invert(1);opacity:.7}
+.nofoot .foot{display:none}
+
+/* type */
+.eyebrow{font-size:22px;font-weight:400;color:var(--mute);letter-spacing:.01em;margin-bottom:28px}
+.dark .eyebrow,.terra .eyebrow{color:rgba(255,255,255,.55)}
+h1{font-weight:500;font-size:128px;line-height:1.0;letter-spacing:-.025em}
+h2{font-weight:500;font-size:80px;line-height:1.05;letter-spacing:-.02em}
+h3{font-weight:500;font-size:40px;line-height:1.15;letter-spacing:-.01em}
+p,li{font-weight:300;font-size:32px;line-height:1.38;color:var(--ink2)}
+.dark p,.dark li{color:rgba(255,255,255,.78)}
+.terra p,.terra li{color:rgba(231,233,207,.8)}
+.small{font-size:24px}
+.mute{color:var(--mute)!important}
+.light{font-weight:300}
+em{font-style:normal;font-weight:500;color:var(--ink)}
+.dark em{color:#fff}
+.terra em{color:var(--t-olive)}
+ul.plain{list-style:none}
+ul.plain li{padding-left:0;margin-bottom:18px}
+
+/* builds */
+.b{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.b.on{opacity:1;transform:none}
+.b.fade{transform:none}
+
+/* placeholders */
+.ph{border:3px dashed var(--ph);color:var(--ph);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:500;padding:30px;gap:10px;background:rgba(255,43,214,.04)}
+.ph small{font-weight:300;font-size:20px;opacity:.85;max-width:80%}
+.phtag{display:inline-block;color:var(--ph);border:2px dashed var(--ph);padding:2px 10px;font-size:18px;font-weight:500;vertical-align:middle}
+
+/* media */
+video,.vid{background:#000;display:block;object-fit:cover}
+.vframe{position:relative;overflow:hidden;border-radius:6px;background:#000}
+.vframe video{width:100%;height:100%}
+.vlabel{position:absolute;left:18px;bottom:14px;font-size:18px;color:#fff;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.full{position:absolute;inset:0;width:100%;height:100%}
+canvas{display:block}
+
+/* circled emphasis (brand device from fundraising deck) */
+.circled{position:relative;display:inline-block}
+.circled svg{position:absolute;left:-6%;top:-28%;width:112%;height:160%;overflow:visible;pointer-events:none}
+.circled path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:2400;stroke-dashoffset:2400;transition:stroke-dashoffset 1.4s cubic-bezier(.6,.1,.2,1) .3s}
+.circled.on path{stroke-dashoffset:0}
+
+/* divider */
+.divider .num{position:absolute;right:-180px;top:50%;width:900px;height:900px;margin-top:-450px;border-radius:50%;background:var(--ink);display:flex;align-items:center;padding-left:170px;color:#EFEFEF;font-size:240px;font-weight:300;letter-spacing:-.04em}
+.divider .num span{opacity:.92}
+.divider.has-ui .num{font-size:120px;align-items:flex-start;padding-top:150px;padding-left:230px}
+.divider .ui{position:absolute;z-index:2;display:block}
+#s-div-fx .ui{left:1110px;top:380px;height:580px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+#s-div-neu .ui{left:780px;top:395px;width:1060px;height:501px;border-radius:10px;background:#000;box-shadow:0 30px 60px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.14);object-fit:cover}
+#s-div-morpho .ui{left:990px;top:395px;width:860px;height:457px;border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);object-fit:cover}
+.divider .txt{position:absolute;left:120px;top:50%;transform:translateY(-55%);max-width:900px}
+.divider h1{font-size:150px}
+.divider p{margin-top:28px;font-size:38px}
+
+/* misc components */
+.rule-top{border-top:1.5px solid var(--rule);padding-top:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.chip{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:6px 18px;font-size:22px;margin:0 10px 12px 0}
+.dark .chip{border-color:rgba(255,255,255,.6)}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:currentColor;vertical-align:.05em;margin-right:.3em}
+
+/* overview */
+body.overview #viewport{overflow:auto;align-items:flex-start;justify-content:flex-start}
+body.overview #deck{transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:30px;zoom:.17}
+body.overview .slide{position:relative;width:1920px;height:1080px;opacity:1;visibility:visible;outline:6px solid transparent;cursor:pointer}
+body.overview .slide.active{outline-color:#ff8a3d}
+body.overview .slide .b{opacity:1;transform:none}
+#blackout{position:fixed;inset:0;background:#000;z-index:50;display:none}
+body.black #blackout{display:block}
+#hint{position:fixed;left:16px;bottom:12px;color:#777;font:13px/1.4 system-ui;z-index:60;opacity:0;transition:opacity .4s}
+#hint.show{opacity:1}
+body.clean .slide *{visibility:hidden!important}body.clean .slide canvas{visibility:visible!important}body.clean #hint{display:none}
+
+/* ---------- slide specific ---------- */
+/* s-title */
+#s-title .brand{position:absolute;left:120px;top:96px;height:44px}
+#s-title .meta{position:absolute;right:120px;top:100px;font-size:22px;color:var(--mute);text-align:right;line-height:1.5}
+#s-title .txt{position:absolute;left:120px;bottom:190px}
+#s-title h1{font-size:118px;max-width:1150px}
+#s-title .who{margin-top:44px;font-size:30px;font-weight:300;color:var(--ink2)}
+
+/* 808 */
+#s-808 .year{font-size:300px;font-weight:300;letter-spacing:-.05em;line-height:.8;position:absolute;left:110px;top:120px}
+#s-808 .left{position:absolute;left:120px;top:420px;width:760px}
+#s-808 .left p{margin-bottom:22px}
+#s-808 .seq{position:absolute;right:120px;top:120px;width:860px}
+#s-808 .seqhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:20px;color:var(--mute)}
+#s-808 .machine{position:relative;width:860px;height:502px}
+#s-808 .machine img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 28px 36px rgba(0,0,0,.22)) drop-shadow(0 4px 8px rgba(0,0,0,.12))}
+#s-808 .machine canvas{position:absolute;inset:0}
+#s-808 .credit{position:absolute;right:120px;top:968px;font-size:13px;color:var(--mute);opacity:.7}
+#s-808 button{font:500 20px "Outfit";background:var(--ink);color:#EFEFEF;border:0;border-radius:999px;padding:10px 24px;cursor:pointer}
+#s-808 button.on{background:#ff6a1a}
+#s-808 .genres{position:absolute;right:120px;top:730px;width:860px;font-size:34px;font-weight:300;line-height:1.5;color:var(--ink2)}
+#s-808 .genres b{font-weight:500;color:var(--ink)}
+
+/* misuse */
+#s-misuse h1{font-size:170px;position:absolute;left:120px;top:200px}
+#s-misuse .row{position:absolute;left:120px;right:120px;bottom:170px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px}
+#s-misuse .row div{border-top:1.5px solid var(--ink);padding-top:22px}
+#s-misuse .row h3{font-size:34px;margin-bottom:8px}
+
+/* questions */
+#s-questions ol{list-style:none;margin-top:30px}
+#s-questions li{display:grid;grid-template-columns:120px 1fr;font-size:58px;font-weight:400;line-height:1.15;color:var(--ink);padding:38px 0;border-top:1.5px solid var(--rule);letter-spacing:-.01em}
+#s-questions li span{font-weight:300;color:var(--mute);font-size:40px;padding-top:10px}
+
+/* neutone intro */
+#s-neutone .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;filter:grayscale(.3);animation:kb 40s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-2%,-1%)}}
+#s-neutone .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.6) 55%,rgba(10,10,10,.2) 100%)}
+#s-neutone .logo{position:absolute;left:120px;top:110px;height:70px;filter:invert(1)}
+#s-neutone .txt{position:absolute;left:120px;bottom:180px;max-width:1150px}
+#s-neutone h1{font-size:132px;font-weight:400}
+#s-neutone p{margin-top:40px;max-width:920px}
+#s-neutone .facts{display:flex;gap:46px;margin-top:46px;font-size:24px;color:rgba(255,255,255,.6)}
+
+/* philosophy */
+#s-philo .lhs{position:absolute;left:120px;top:150px;width:820px}
+#s-philo h2{font-size:72px}
+#s-philo .we{margin-top:70px;font-size:72px;font-weight:500;letter-spacing:-.02em}
+#s-philo .rhs{position:absolute;right:120px;top:150px;width:760px;display:grid;grid-template-columns:1fr 1fr;gap:60px 56px}
+#s-philo .rhs h3{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#s-philo .rhs p{font-size:26px}
+#s-philo .tag{position:absolute;left:120px;bottom:150px;font-size:28px;color:var(--mute);font-weight:300}
+
+/* team */
+#s-team .grid{position:absolute;left:120px;right:120px;top:250px;display:grid;grid-template-columns:repeat(10,1fr);gap:20px}
+#s-team .p img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1);border-radius:4px}
+#s-team .p h4{font-size:22px;font-weight:500;margin-top:14px;line-height:1.2}
+#s-team .p div{font-size:18px;color:var(--mute);line-height:1.35;margin-top:4px}
+#s-team .bottom{position:absolute;left:120px;right:120px;bottom:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px}
+#s-team .bottom div{border-top:1.5px solid var(--rule);padding-top:18px;font-size:26px;font-weight:300;color:var(--ink2)}
+#s-team .bottom b{display:block;font-size:56px;font-weight:400;color:var(--ink);letter-spacing:-.02em}
+
+/* timeline */
+#s-timeline .tl{position:absolute;left:120px;right:120px;top:400px;height:420px}
+#s-timeline .line{position:absolute;left:0;right:0;top:60px;height:2px;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform 2.6s cubic-bezier(.5,0,.2,1)}
+#s-timeline.active .line{transform:scaleX(1)}
+#s-timeline .yr{position:absolute;top:0;width:290px}
+#s-timeline .yr .d{position:absolute;top:47px;left:0;width:28px;height:28px;border-radius:50%;background:var(--ink)}
+#s-timeline .yr .y{font-size:36px;font-weight:500}
+#s-timeline .yr ul{list-style:none;margin-top:72px}
+#s-timeline .yr li{font-size:23px;line-height:1.35;margin-bottom:14px;color:var(--ink2)}
+#s-timeline .yr li b{font-weight:500;color:var(--ink)}
+#s-timeline .yr.future .d{background:transparent;border:2.5px solid var(--ink)}
+
+/* artists */
+#s-artists .q{position:absolute;left:120px;width:1060px;display:grid;grid-template-columns:116px 1fr;gap:30px;align-items:center}
+#s-artists .with{position:absolute;left:120px;top:248px;font-size:28px;font-weight:300;color:var(--mute)}
+#s-artists .with b{font-weight:500;color:var(--ink)}
+#s-artists .q img{width:116px;height:116px;object-fit:cover;border-radius:50%;filter:grayscale(1)}
+#s-artists .q blockquote{font-size:34px;font-weight:400;line-height:1.2;letter-spacing:-.01em}
+#s-artists .q cite{display:block;font-style:normal;font-size:20px;color:var(--mute);margin-top:12px}
+#s-artists .vid{position:absolute;right:120px;top:96px;width:470px;height:836px;border-radius:6px}
+#s-artists .marquee{position:absolute;left:0;right:620px;bottom:118px;overflow:hidden;white-space:nowrap;font-size:26px;color:var(--mute);font-weight:300;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#s-artists .marquee div{display:inline-block;animation:mq 60s linear infinite;padding-left:120px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* fx pipeline */
+#s-fxpipe .flow{position:absolute;left:120px;right:120px;top:385px;height:240px}
+#s-fxpipe .node{position:absolute;top:0;width:250px;height:200px;border:1.5px solid var(--ink);border-radius:16px;padding:22px;background:var(--bg)}
+#s-fxpipe .node.dk{background:var(--ink);color:#EFEFEF}
+#s-fxpipe .node .k{font-size:17px;color:var(--mute);margin-bottom:10px;letter-spacing:.02em}
+#s-fxpipe .node.dk .k{color:#aaa}
+#s-fxpipe .node h4{font-size:30px;font-weight:500;line-height:1.1}
+#s-fxpipe .node p{font-size:19px;margin-top:10px;line-height:1.3}
+#s-fxpipe .node.dk p{color:#ccc}
+#s-fxpipe svg.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#s-fxpipe .wires path{stroke:var(--ink);stroke-width:2;fill:none;stroke-dasharray:3 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+#s-fxpipe .models{position:absolute;left:120px;right:120px;top:665px;display:grid;grid-template-columns:1.2fr 1fr;gap:80px}
+#s-fxpipe .models .m{display:flex;justify-content:space-between;border-top:1.5px solid var(--rule);padding:14px 0;font-size:24px}
+#s-fxpipe .models .m span:last-child{color:var(--mute);font-weight:300}
+#s-fxpipe .callout{border-left:4px solid var(--ink);padding-left:30px}
+#s-fxpipe .callout p{font-size:30px}
+
+/* fx community */
+#s-fxcomm .lhs{position:absolute;left:120px;top:150px;width:760px}
+#s-fxcomm .rhs{position:absolute;right:120px;top:200px;width:900px;height:506px}
+#s-fxcomm .vcap{margin-top:18px;font-size:22px;color:var(--mute);font-weight:300}
+#s-fxcomm .stat{display:flex;gap:60px;margin-top:50px}
+#s-fxcomm .stat div{font-size:22px;color:var(--mute);font-weight:300}
+#s-fxcomm .stat b{display:block;font-size:64px;font-weight:400;color:var(--ink);letter-spacing:-.02em}
+
+/* morph explainer */
+#s-morph canvas{position:absolute;left:0;top:300px}
+#s-morph .labels{position:absolute;left:120px;right:120px;top:700px;display:grid;grid-template-columns:1fr 1fr 1fr;font-size:24px;color:var(--mute)}
+#s-morph .labels div:nth-child(2){text-align:center}
+#s-morph .labels div:nth-child(3){text-align:right}
+#s-morph .labels b{display:block;font-size:40px;font-weight:500;color:var(--ink);margin-top:6px;transition:opacity .4s}
+#s-morph .bottom{position:absolute;left:120px;right:120px;bottom:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px}
+#s-latent .ae{position:absolute;left:120px;top:350px;overflow:visible}
+#s-latent .ae .wire{stroke:var(--rule);stroke-width:2;stroke-dasharray:2 8;stroke-linecap:round}
+#s-latent .ae .flow{fill:var(--ink)}
+#s-latent .ae .blk{fill:var(--ink)}
+#s-latent .ae .blkt{fill:#EFEFEF;font:500 24px Outfit}
+#s-latent .ae .z{fill:var(--bg);stroke:var(--ink);stroke-width:3}
+#s-latent .ae .zt{fill:var(--ink);font:italic 400 40px Outfit}
+#s-latent .ae .io{fill:var(--ink);font:500 36px Outfit}
+#s-latent .ae .sub{fill:var(--mute);font:300 20px Outfit}
+#s-latent .ae .cap{fill:var(--ink2);font:300 28px Outfit}
+#s-latent .ae .hdr{fill:var(--mute);font:400 22px Outfit}
+#s-latent .ae .tick{stroke:var(--mute);stroke-width:1.5}
+#s-latent .note{position:absolute;left:120px;right:120px;bottom:150px;font-size:26px;color:var(--mute);font-weight:300;border-top:1.5px solid var(--rule);padding-top:16px}
+#s-morph .bottom p{font-size:26px;border-top:1.5px solid var(--rule);padding-top:16px}
+
+/* morpho film */
+#s-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+
+/* studies */
+#s-studies .v1{position:absolute;left:120px;top:150px;width:1060px;height:596px}
+#s-studies .v2{position:absolute;left:1220px;top:150px;width:276px;height:596px}
+#s-studies .v3{position:absolute;left:1524px;top:150px;width:276px;height:596px}
+#s-studies .cap{position:absolute;left:120px;right:120px;top:790px;display:grid;grid-template-columns:1060px 1fr;gap:40px}
+
+/* training */
+#s-train .steps{position:absolute;left:120px;right:120px;top:360px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px}
+#s-train .st{border-top:2px solid var(--ink);padding-top:24px}
+#s-train .st .n{font-size:22px;color:var(--mute)}
+#s-train .st h3{font-size:46px;margin:10px 0 14px}
+#s-train .st p{font-size:26px}
+#s-train .vis{height:150px;margin-top:30px;position:relative}
+#s-train .ethic{position:absolute;left:120px;right:120px;bottom:150px;display:flex;gap:30px}
+
+/* recognition */
+#s-awards .cards{position:absolute;left:120px;right:120px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+#s-awards .card{background:var(--card);border-radius:16px;padding:46px 50px;min-height:330px;position:relative}
+#s-awards .card .k{padding-right:120px;line-height:1.4;font-size:20px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+#s-awards .card h3{font-size:50px;margin:16px 0 18px}
+#s-awards .card p{font-size:26px}
+#s-awards .card .badge{position:absolute;right:46px;top:44px;width:90px;height:90px;border-radius:50%;background:var(--ink);color:#EFEFEF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;text-align:center;line-height:1.1}
+#s-awards .card .badge.o{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+#s-awards .more{position:absolute;left:120px;right:120px;bottom:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:60px}
+#s-awards .more div{border-top:1.5px solid var(--rule);padding-top:16px;font-size:24px;font-weight:300;color:var(--ink2)}
+#s-awards .more b{display:block;font-size:52px;font-weight:400;color:var(--ink)}
+
+/* live demo */
+#s-demo .big{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center}
+#s-demo .big img{height:200px;filter:invert(1);opacity:.95}
+#s-demo .big .live{display:inline-flex;align-items:center;gap:16px;margin-top:60px;font-size:30px;letter-spacing:.2em;color:#fff}
+#s-demo .big .live i{width:18px;height:18px;border-radius:50%;background:#ff3b30;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* neu range */
+#s-neurange .cards{position:absolute;left:120px;right:120px;top:300px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px}
+#s-neurange .c{border-top:2px solid var(--ink);padding-top:22px}
+#s-neurange .c h3{font-size:44px}
+#s-neurange .c .k{font-size:19px;color:var(--mute);margin:8px 0 16px}
+#s-neurange .c p{font-size:24px}
+#s-neurange .c.hl h3::after{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--ink);margin-left:12px;vertical-align:middle}
+#s-neurange .shots{position:absolute;left:120px;right:120px;top:596px;display:grid;grid-template-columns:2.873fr 2.201fr;grid-template-rows:324px;gap:34px}
+#s-neurange .shots img{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:8px;display:block}
+
+/* neu.rhythm */
+#s-neurhythm .lhs{position:absolute;left:120px;top:110px;width:640px}
+#s-neurhythm .lhs h2{font-size:68px}
+#s-neurhythm .lhs p{margin-top:28px;font-size:28px}
+#s-neurhythm canvas{position:absolute;left:120px;top:520px;border-radius:14px}
+#s-neurhythm .v1{position:absolute;left:1016px;top:96px;width:378px;height:672px}
+#s-neurhythm .v2{position:absolute;left:1422px;top:96px;width:378px;height:672px}
+#s-neurhythm .caps{position:absolute;left:1016px;top:784px;width:784px;display:grid;grid-template-columns:1fr 1fr;gap:28px;font-size:20px;color:var(--mute)}
+
+/* terra */
+#s-terra canvas{position:absolute;inset:0}
+#s-terra .txt{position:absolute;left:120px;bottom:180px;max-width:900px;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+#s-terra .txt .wm{font-size:150px;font-weight:600;letter-spacing:-.04em;line-height:1}
+#s-terra .txt .wm span{font-weight:300}
+#s-terra .txt p{font-size:40px;margin-top:22px;color:var(--t-cream)}
+#s-terra .numb{position:absolute;left:120px;top:110px;font-size:24px;color:var(--t-sage);letter-spacing:.1em}
+#s-terra2 .vf{position:absolute;left:120px;top:96px;width:1024px;height:806px;border-radius:10px;background:#000}
+#s-terra2 .vf video{object-fit:contain;background:var(--t-bg)}
+#s-terra2 .rhs{position:absolute;left:1210px;top:110px;width:590px}
+#s-terra2 .rhs h2{font-size:60px}
+#s-terra2 .rhs ul{list-style:none;margin-top:26px}
+#s-terra2 .rhs li{font-size:24px;line-height:1.35;border-top:1.5px solid rgba(231,233,207,.2);padding:13px 0}
+#s-terra2 .rhs li b{font-weight:500;color:var(--t-cream)}
+#s-terra2 .hood{margin-top:22px;padding:18px 22px;border:1.5px solid rgba(157,183,163,.45);border-radius:10px;font-size:22px;line-height:1.4;font-weight:300;color:var(--t-cream)}
+#s-terra2 .hood .k{font-size:16px;letter-spacing:.2em;color:var(--t-sage);margin-bottom:8px}
+#s-terra3 canvas{position:absolute;inset:0;opacity:.55}
+#s-terra3 .lhs{position:absolute;left:120px;top:150px;width:720px}
+#s-terra3 .k{font-size:22px;letter-spacing:.3em;color:var(--t-sage)}
+#s-terra3 h1{font-size:150px;font-weight:300;letter-spacing:-.04em;line-height:.95;margin:22px 0 34px;color:var(--t-cream)}
+#s-terra3 .open{font-size:34px;color:var(--t-cream);font-weight:400}
+#s-terra3 ol{list-style:none;margin-top:22px}
+#s-terra3 ol li{display:flex;gap:18px;align-items:baseline;font-size:26px;padding:12px 0;border-top:1.5px solid rgba(231,233,207,.18)}
+#s-terra3 ol li span{color:var(--t-olive);font-weight:500;min-width:20px}
+#s-terra3 ol em{color:var(--t-sage);font-style:normal}
+#s-terra3 .cta{display:inline-block;margin-top:34px;border:1.5px solid var(--t-olive);color:var(--t-olive);border-radius:999px;padding:12px 32px;font-size:26px}
+#s-terra3 .tv{position:absolute;right:120px;top:150px;width:880px;height:660px;border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+
+/* lydia divider */
+#s-terra-demo canvas{position:absolute;inset:0;opacity:.45}
+#s-terra-demo .big{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}
+#s-terra-demo .wm{font-size:150px;font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--t-cream)}
+#s-terra-demo .wm span{font-weight:300}
+#s-terra-demo .live{display:inline-flex;align-items:center;gap:16px;margin-top:60px;font-size:30px;letter-spacing:.2em;color:var(--t-cream)}
+#s-terra-demo .live i{width:18px;height:18px;border-radius:50%;background:#ff3b30;animation:pulse 1.4s ease-in-out infinite}
+#s-lydia .photo{position:absolute;right:0;top:0;height:100%;width:980px;object-fit:cover;object-position:28% center}
+#s-lydia .txt{position:absolute;left:120px;top:50%;transform:translateY(-55%);width:760px}
+#s-lydia h1{font-size:136px}
+#s-lydia .rfdl{height:120px;margin-top:60px;mix-blend-mode:multiply}
+#s-lydia .credit{position:absolute;right:24px;bottom:18px;font-size:14px;color:rgba(255,255,255,.75)}
+#s-lydia .numx{font-size:28px;color:var(--mute);margin-bottom:24px}
+
+/* lydia voyage */
+#s-voyage .cols{position:absolute;left:120px;top:350px;width:900px;display:grid;grid-template-columns:1fr 1fr;gap:50px}
+#s-voyage .col{border-top:2px solid var(--ink);padding-top:18px}
+#s-voyage .col .th{width:100%;height:200px;object-fit:cover;border-radius:6px;display:block;margin-bottom:16px}
+#s-voyage .col .k,#s-voyage .did .k{font-size:19px;color:var(--mute)}
+#s-voyage .col h3{font-size:38px;margin:6px 0 12px}
+#s-voyage .col li,#s-voyage .did li{font-size:22px;line-height:1.35;margin-bottom:8px;list-style:none;padding-left:24px;position:relative}
+#s-voyage .col li::before,#s-voyage .did li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+#s-voyage .big{position:absolute;right:120px;top:96px;width:720px;height:405px;border-radius:6px}
+#s-voyage .big video{object-fit:cover}
+#s-voyage .did{position:absolute;right:120px;top:540px;width:720px;border-top:2px solid var(--ink);padding-top:16px}
+#s-voyage .did ul{margin-top:12px}
+#s-voyage .credit{position:absolute;right:120px;top:948px;font-size:14px;color:var(--mute)}
+
+/* tangible */
+#s-lydia-yuki .lhs{position:absolute;left:120px;top:150px;width:1080px}
+#s-lydia-yuki h2{font-size:80px}
+#s-lydia-yuki .ctx{margin-top:34px;font-size:30px;max-width:900px}
+#s-lydia-yuki blockquote{margin-top:70px;padding-left:34px;border-left:4px solid var(--ink);font-size:44px;font-weight:400;line-height:1.25;letter-spacing:-.01em;max-width:960px}
+#s-lydia-yuki blockquote cite{display:block;font-style:normal;font-size:22px;color:var(--mute);margin-top:18px}
+#s-lydia-yuki .vid{position:absolute;right:120px;top:96px;width:470px;height:836px;border-radius:8px}
+#s-lydia-yuki .vid video{object-fit:cover}
+#s-lydia-yuki .credit{position:absolute;right:120px;top:944px;font-size:14px;color:var(--mute)}
+#s-tangible canvas{position:absolute;left:0;top:0}
+#s-tangible .txt{position:absolute;left:120px;top:110px;width:820px}
+#s-tangible h2{font-size:70px}
+#s-tangible ul{margin-top:44px;list-style:none}
+#s-tangible li{font-size:30px;border-top:1.5px solid var(--rule);padding:18px 0}
+#s-tangible li b{font-weight:500;color:var(--ink)}
+#s-tangible .hint{position:absolute;right:120px;bottom:130px;font-size:20px;color:var(--mute)}
+
+/* close */
+#s-close canvas{position:absolute;inset:0}
+#s-close .txt{position:absolute;left:120px;top:140px}
+#s-close h1{font-size:200px;letter-spacing:-.04em}
+#s-close .qs{margin-top:50px;font-size:34px;font-weight:300;color:var(--ink2);line-height:1.6}
+#s-close .contact{position:absolute;left:120px;bottom:150px;display:flex;gap:80px;font-size:30px}
+#s-close .contact div span{display:block;font-size:20px;color:var(--mute);margin-bottom:4px}
+#s-close .qr{position:absolute;right:120px;bottom:130px;width:270px;padding:20px 20px 14px;background:var(--bg);border-radius:12px;text-align:center;font-size:20px;color:var(--mute);box-shadow:0 0 0 1px var(--rule)}
+#s-close .qr img{width:230px;height:230px;display:block;margin-bottom:10px;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+
+<!-- ===================================================== 1 TITLE -->
+<section class="slide nofoot" id="s-title" data-min="0.75" data-notes="">
+  <canvas data-anim="latent" class="full"></canvas>
+  <img class="brand" src="assets/img/logos/neutone-logo.png" alt="neutone">
+  <div class="meta">IRCAM Forum<br>neutone.jp</div>
+  <div class="txt">
+    <h1>From Neural Networks<br>to Playable Instruments</h1>
+    <div class="who">Andrew Fyfe — CTO, Neutone</div>
+  </div>
+</section>
+
+<!-- ===================================================== 2 808 -->
+<section class="slide" id="s-808" data-min="1.5" data-notes="">
+  <div class="year">1980</div>
+  <div class="left">
+    <p>Roland releases the <em>TR‑808</em>. It is designed to replace a drummer. Critics say it doesn't sound like real drums. ~12,000 are made; it's discontinued in 1983.</p>
+    <p class="b">Second-hand and cheap, it lands in the hands of people nobody designed it for.</p>
+    <p class="b">They detune the kick. Crank the decay. Make it do what it was never meant to do.</p>
+  </div>
+  <div class="seq">
+    <div class="seqhead"><span>Roland TR‑808 Rhythm Composer · BD · SD · CH · CP</span><button id="play808" type="button">▶ play</button></div>
+    <div class="machine"><img src="assets/img/tr-808.png" alt="Roland TR-808 Rhythm Composer, top view"><canvas data-anim="seq808" width="860" height="502"></canvas></div>
+  </div>
+  <div class="credit">Photo: Brandon Daniel / Clusternote, CC BY‑SA 2.0, Wikimedia Commons</div>
+  <div class="genres b"><b>Electro · Hip-hop · Miami bass · Detroit techno · House · Trap</b><br><span class="mute">a “failed” drum machine became the low end of 40 years of music.</span></div>
+</section>
+
+<!-- ===================================================== 3 MISUSE -->
+<section class="slide" id="s-misuse" data-min="0.75" data-notes="">
+  <div class="eyebrow" style="position:absolute;left:120px;top:96px">What the 808 taught us</div>
+  <h1>The misuse<br>was the <span class="circled" data-circle>innovation.<svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M40 110 C 40 30, 560 20, 575 95 C 590 170, 120 190, 50 140 C 20 115, 60 70, 140 55"/></svg></span></h1>
+  <div class="row">
+    <div class="b"><h3>TR‑808 → hip-hop</h3><p class="small">A drum-machine flop became the sound of the low end.</p></div>
+    <div class="b"><h3>TB‑303 → acid house</h3><p class="small">A failed bass accompanist, twisted into a new genre.</p></div>
+    <div class="b"><h3>Turntable → instrument</h3><p class="small">A playback device, scratched into a performance tool.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== 4 QUESTIONS -->
+<section class="slide" id="s-questions" data-min="1" data-notes="">
+  <div class="pad">
+    <div class="eyebrow">The questions we ask</div>
+    <ol>
+      <li class="b"><span>01</span>What sounds and experiences can new technology unlock that were never possible before?</li>
+      <li class="b"><span>02</span>How can we empower a generation of artists to uncover new genres?</li>
+      <li class="b"><span>03</span>How do we build tools that can be playfully broken and misused to transcend us to something new?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 5 NEUTONE -->
+<section class="slide dark" id="s-neutone" data-min="1" data-notes="">
+  <img class="bgimg" src="assets/img/studio-turntables.jpg" alt="">
+  <div class="veil"></div>
+  <img class="logo" src="assets/img/logos/neutone-logo.png" alt="neutone">
+  <div class="txt">
+    <h1>new sounds,<br>latent possibilities.</h1>
+    <p class="b">An independent music technology studio in Tokyo. We collaborate with artists to design interfaces that explore the latent space of cutting-edge technology.</p>
+    <div class="facts b"><span>Founded 2023</span><span>Nakameguro, Tokyo</span></div>
+  </div>
+</section>
+
+<!-- ===================================================== 6 PHILOSOPHY -->
+<section class="slide" id="s-philo" data-min="1.25" data-notes="">
+  <div class="lhs">
+    <div class="eyebrow">Philosophy</div>
+    <h2>Current AI music tools imitate rather than innovate.</h2>
+    <div class="we b"><span class="circled" data-circle>Artists deserve better.<svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M30 110 C 30 30, 570 25, 580 100 C 590 175, 110 190, 40 140 C 10 115, 60 65, 150 50"/></svg></span></div>
+  </div>
+  <div class="rhs">
+    <div class="b"><h3><i class="dot"></i>Real-time</h3><p>If you can't play it live, it's not an instrument. Latency is a design constraint, not an afterthought.</p></div>
+    <div class="b"><h3><i class="dot"></i>Steerable</h3><p>Controls, not prompts. Knobs, gestures and audio in — expression out.</p></div>
+    <div class="b"><h3><i class="dot"></i>Artist-shaped</h3><p>Trained with artists, on sounds they own. Artist models share revenue with their creators.</p></div>
+    <div class="b"><h3><i class="dot"></i>Breakable</h3><p>Built to be pushed past their intended range. Happy accidents are a feature.</p></div>
+  </div>
+  <div class="tag b">Bringing AI into the studio and onto the stage — not replacing them.</div>
+</section>
+
+<!-- ===================================================== 7 TEAM -->
+<section class="slide" id="s-team" data-min="0.75" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Team</div><h2>Researchers / Artists</h2></div>
+  <div class="grid">
+    <div class="p b"><img src="assets/img/team/nao-tokui.png" alt=""><h4>Nao Tokui</h4><div>CEO · PhD, Univ. of Tokyo · DJ/producer, founder of Qosmo</div></div>
+    <div class="p b"><img src="assets/img/team/andrew-fyfe.png" alt=""><h4>Andrew Fyfe</h4><div>CTO · neural audio tools, Univ. of Glasgow · guitarist</div></div>
+    <div class="p b"><img src="assets/img/team/philippe-esling.png" alt=""><h4>Philippe Esling</h4><div>AI Research Lead · IRCAM / Sorbonne · ACIDS, RAVE</div></div>
+    <div class="p b"><img src="assets/img/team/tom-baker.png" alt=""><h4>Tom Baker</h4><div>AI Researcher · Univ. of Manchester, ex Sony CSL</div></div>
+    <div class="p b"><img src="assets/img/team/naotake-masuda.png" alt=""><h4>Naotake Masuda</h4><div>AI Researcher · PhD</div></div>
+    <div class="p b"><img src="assets/img/team/christopher-mitcheltree.png" alt=""><h4>Christopher Mitcheltree</h4><div>AI Researcher</div></div>
+    <div class="p b"><img src="assets/img/team/bogdan-teleaga.png" alt=""><h4>Bogdan Teleaga</h4><div>AI Engineer</div></div>
+    <div class="p b"><img src="assets/img/team/alfie-bradic.png" alt=""><h4>Alfie Bradic</h4><div>Audio Lead</div></div>
+    <div class="p b"><img src="assets/img/team/matthias-schafer.jpg" alt=""><h4>Matthias Schäfer</h4><div>Designer / Developer</div></div>
+    <div class="p b"><img src="assets/img/team/dan.jpg" alt=""><h4>Dan Hearn</h4><div>Interaction Designer / Developer</div></div>
+  </div>
+  <div class="bottom b">
+    <div><b>3</b>PhDs from world-leading institutions</div>
+    <div><b>5</b>ML / MIR conference papers in two years</div>
+    <div><b>Tokyo · Europe</b>a distributed studio</div>
+  </div>
+</section>
+
+<!-- ===================================================== 8 TIMELINE -->
+<section class="slide" id="s-timeline" data-min="1.0" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">So far</div><h2>Four years, from research to instruments.</h2></div>
+  <div class="tl">
+    <div class="line"></div>
+    <div class="yr b" style="left:0"><div class="d"></div><div class="y">2022</div><ul><li><b>Neutone FX</b> + open-source SDK</li><li>Research models in any DAW</li></ul></div>
+    <div class="yr b" style="left:20%"><div class="d"></div><div class="y">2023</div><ul><li><b>Independent company</b></li><li>Community passes <b>2,000</b> members</li></ul></div>
+    <div class="yr b" style="left:40%"><div class="d"></div><div class="y">2024</div><ul><li><b>Neutone Morpho</b> launches</li><li><b>10,000+</b> users in under a year</li></ul></div>
+    <div class="yr b" style="left:60%"><div class="d"></div><div class="y">2025</div><ul><li><b>Project LYDIA</b> with Roland</li><li>AI Creative Future Awards</li><li>S+T+ARTS Prize nominee</li><li><b>neu.</b> devices</li></ul></div>
+    <div class="yr future b" style="left:80%"><div class="d"></div><div class="y">2026</div><ul><li>LYDIA Phase II · Superbooth</li><li><b>neu.rhythm</b></li><li><b>Neutone Terra</b> · December</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================================================== 9 ARTISTS -->
+<section class="slide" id="s-artists" data-min="1" data-notes="">
+  <div class="pad" style="bottom:auto;right:700px"><div class="eyebrow">With artists, for artists</div><h2>Hear it from the artists.</h2></div>
+  <div class="with">Working with <b>Arca</b> · <b>Imogen Heap</b> · <b>BIGYUKI</b> · and the Artists Series</div>
+  <div class="q b" style="top:330px"><img src="assets/img/machinedrum.png" alt=""><blockquote>“neutone ai plugin is wiiiiiiild”<cite>Machinedrum</cite></blockquote></div>
+  <div class="q b" style="top:475px"><img src="assets/img/bigyuki.png" alt=""><blockquote>“Neutone gives me lots of happy accidents”<cite>BIGYUKI</cite></blockquote></div>
+  <div class="q b" style="top:620px"><img src="assets/img/matsutake.png" alt=""><blockquote>“Neutone reminds me of what synthesizers are supposed to be.”<cite>Hideki Matsutake — “the fourth member” of Yellow Magic Orchestra</cite></blockquote></div>
+  <div class="q b" style="top:765px"><img src="assets/img/scott-young.jpg" alt=""><blockquote>“The results were mind-blowing. The output’s really lifelike.”<cite>Scott Young</cite></blockquote></div>
+  <div class="vframe vid"><video data-src="media/pecas.mp4" poster="media/pecas.jpg" muted loop playsinline style="width:100%;height:100%"></video><div class="vlabel">Artists Series — Pecas</div></div>
+  <div class="marquee"><div>William Basinski · Gold Panda · Portrait XO · Pecas · BISHI · Frank Bretschneider · Hyeji Nam · Masaaki Hara · COLA REN · Lance Skiiiwalker · Michael Beckett · LOREM · Kirikoo Des · Grand River · AshTreJinkins · speedometer. · Silvio Buchmeier · blackbody_radiation · allapopp. · Ilā · Albert.DATA · Saib · Valerio Quirini · Roziht Eve · Beifer · &nbsp; William Basinski · Gold Panda · Portrait XO · Pecas · BISHI · Frank Bretschneider · Hyeji Nam · Masaaki Hara · COLA REN · Lance Skiiiwalker · Michael Beckett · LOREM · Kirikoo Des · Grand River · AshTreJinkins · speedometer. · Silvio Buchmeier · blackbody_radiation · allapopp. · Ilā · Albert.DATA · Saib · Valerio Quirini · Roziht Eve · Beifer · &nbsp;</div></div>
+</section>
+
+<!-- ===================================================== 10 DIVIDER FX -->
+<section class="slide divider has-ui" id="s-div-fx" data-min="0.33" data-notes="">
+  <div class="txt"><div class="eyebrow">First project · 2022</div><h1>Neutone FX</h1><p>Research, in your DAW.</p></div>
+  <div class="num"><span>01</span></div>
+  <img class="ui" src="assets/img/ui/neutone-fx-ui.png" alt="Neutone FX plugin UI">
+</section>
+
+<!-- ===================================================== 11 FX PIPELINE -->
+<section class="slide" id="s-fxpipe" data-min="1" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone FX · plugin, SDK & community</div><h2>Bridging the gap between audio research and creativity.</h2></div>
+  <div class="flow">
+    <svg class="wires" viewBox="0 0 1680 200" preserveAspectRatio="none"><path d="M250 100 H357"/><path d="M607 100 H714"/><path d="M964 100 H1071"/><path d="M1321 100 H1428"/></svg>
+    <div class="node b" style="left:0"><div class="k">01 · RESEARCH</div><h4>Neural audio model</h4><p>RAVE, DDSP, your own PyTorch model</p></div>
+    <div class="node b" style="left:357px"><div class="k">02 · OPEN SOURCE</div><h4>neutone_sdk</h4><p>Wrap it, set its knobs, export</p></div>
+    <div class="node b" style="left:714px"><div class="k">03 · COMMUNITY</div><h4>Review & publish</h4><p>Submitted via GitHub, shared with everyone</p></div>
+    <div class="node dk b" style="left:1071px"><div class="k">04 · PLUGIN</div><h4>Neutone FX</h4><p>Free VST3 / AU, real-time, any DAW</p></div>
+    <div class="node b" style="left:1428px"><div class="k">05 · STAGE</div><h4>Artists</h4><p>Played, recorded, misused</p></div>
+  </div>
+  <div class="models">
+    <div class="b">
+      <div class="m"><span>RAVE.evoice</span><span>Antoine Caillon</span></div>
+      <div class="m"><span>RAVE.choir · RAVE.djembe</span><span>Nao Tokui</span></div>
+      <div class="m"><span>RAVE.IILPondBrainHumpbacks</span><span>Intelligent Instruments Lab</span></div>
+      <div class="m"><span>Demucs.StemSeparation</span><span>Bogdan Teleaga</span></div>
+    </div>
+    <div class="callout b"><p><br>Neutone FX put neural audio inside every DAW — playable, in real time, for free.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== 12 FX COMMUNITY -->
+<section class="slide" id="s-fxcomm" data-min="1.42" data-notes="">
+  <div class="lhs">
+    <div class="eyebrow">Neutone FX</div>
+    <h2>Merging labs and live stages.</h2>
+    <p style="margin-top:36px" class="b">The models people love most aren't the most accurate. They're the most <em>playable</em> — and the ones that inspire and surprise.</p>
+    <div class="stat b">
+      <div><b>Free</b>VST3 / AU plugin</div>
+      <div><b>Open</b>source SDK on GitHub</div>
+      <div><b>2,000+</b>community by 2023</div>
+    </div>
+  </div>
+  <div class="rhs b"><div class="vframe" style="width:100%;height:100%"><video data-src="media/fx-bigyuki-nao.mp4" poster="media/fx-bigyuki-nao.jpg" playsinline data-sound style="object-fit:cover"></video></div><div class="vcap">BIGYUKI × Nao Tokui — an early jam with a RAVE model trained on BIGYUKI’s voice, in Neutone FX.</div></div>
+</section>
+
+<!-- ===================================================== 13 DIVIDER MORPHO -->
+<section class="slide divider has-ui" id="s-div-morpho" data-min="0.33" data-notes="">
+  <div class="txt"><div class="eyebrow">First commercial flagship · 2024</div><img src="assets/img/logos/morpho-wordmark.png" alt="neutone morpho" style="height:190px;display:block;margin-left:-6px"><p>Machine learning meets sound design.</p></div>
+  <div class="num"><span>02</span></div>
+  <video class="ui" data-src="media/morpho-ui.mp4" poster="media/morpho-ui.jpg" muted loop playsinline></video>
+</section>
+
+<!-- ===================================================== 14 MORPH EXPLAINER -->
+<section class="slide" id="s-morph" data-min="1" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone Morpho · real-time tone morphing</div><h2>Any sound in. A new timbre out.<br><span class="light mute">Same musical gesture.</span></h2></div>
+  <canvas data-anim="morph" width="1920" height="380"></canvas>
+  <div class="labels"><div>input<b id="morph-in">voice</b></div><div>Neutone Morpho<b>real-time</b></div><div>output<b id="morph-out">taiko</b></div></div>
+  <div class="bottom">
+    <p class="b">Reshapes any audio into a new sonic style — <em>while keeping the overall shape of the sound intact.</em></p>
+    <p class="b">Powered by <em>Neutone Morpho</em>, real-time streaming, tone-morphing technology at <10ms latency.</p>
+    <p class="b">The input <em>is</em> the controller: voice, drums, contact mics, synths.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 15 LATENT (behind the technology) -->
+<section class="slide" id="s-latent" data-min="0.5" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone Morpho · behind the technology</div><h2>Learn one sound.<br><span class="light mute">Hear everything through it.</span></h2></div>
+  <svg class="ae" viewBox="0 0 1680 540" width="1680" height="540">
+  <text x="670" y="22" text-anchor="middle" class="hdr">compressed latent space</text>
+  <line x1="670" y1="40" x2="670" y2="66" class="tick"/>
+  <g>
+    <line x1="262" y1="140" x2="1092" y2="140" class="wire"/><circle r="7" class="flow"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite" path="M262,140 L1092,140"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" path="M262,140 L1092,140"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M262,140 L1092,140"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" path="M262,140 L1092,140"/></circle>
+    <polygon points="330,60 510,106 510,174 330,220" class="blk"/><text x="420" y="149" text-anchor="middle" class="blkt">Encoder</text>
+    <circle cx="670" cy="140" r="54" class="z"/><text x="670" y="153" text-anchor="middle" class="zt">z</text>
+    <polygon points="830,106 1010,60 1010,220 830,174" class="blk"/><text x="920" y="149" text-anchor="middle" class="blkt">Decoder</text>
+    <text x="250" y="152" text-anchor="end" class="io">violin</text>
+    <text x="1112" y="152" class="io">violin</text>
+    <text x="1390" y="134" class="cap">Trained to reconstruct</text><text x="1390" y="170" class="cap">a violin…</text>
+  </g>
+  <g class="b">
+    <line x1="262" y1="410" x2="1092" y2="410" class="wire"/><circle r="7" class="flow"><animateMotion dur="2.4s" begin="0.3s" repeatCount="indefinite" path="M262,410 L1092,410"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="0.9s" repeatCount="indefinite" path="M262,410 L1092,410"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="1.5s" repeatCount="indefinite" path="M262,410 L1092,410"/></circle><circle r="7" class="flow"><animateMotion dur="2.4s" begin="2.1s" repeatCount="indefinite" path="M262,410 L1092,410"/></circle>
+    <polygon points="330,330 510,376 510,444 330,490" class="blk"/><text x="420" y="419" text-anchor="middle" class="blkt">Encoder</text>
+    <circle cx="670" cy="410" r="54" class="z"/><text x="670" y="423" text-anchor="middle" class="zt">z</text>
+    <polygon points="830,376 1010,330 1010,490 830,444" class="blk"/><text x="920" y="419" text-anchor="middle" class="blkt">Decoder</text>
+    <text x="250" y="422" text-anchor="end" class="io">any input</text><text x="250" y="448" text-anchor="end" class="sub">piano · voice · drums</text>
+    <text x="1112" y="422" class="io">violin</text>
+    <text x="1390" y="404" class="cap">…so anything you play</text><text x="1390" y="440" class="cap">comes out as violin.</text>
+  </g>
+</svg>
+  <div class="note b">Real-time, streamable timbre transfer — the decoder only knows the sound it was trained on, so whatever goes in comes out in that voice.</div>
+</section>
+
+<!-- ===================================================== 15 MORPHO FILM -->
+<section class="slide dark nofoot" id="s-film" data-min="1.5" data-notes="">
+  <video data-src="media/morpho-film.mp4" poster="media/morpho-film.jpg" playsinline data-sound></video>
+</section>
+
+<!-- ===================================================== 16 STUDIES -->
+<section class="slide" id="s-studies" data-min="1.0" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone Morpho · sound studies</div></div>
+  <div class="vframe v1"><video data-src="media/taiko.mp4" poster="media/taiko.jpg" muted loop playsinline></video><div class="vlabel">Japanese taiko — sound design</div></div>
+  <div class="vframe v2"><video data-src="media/sitar.mp4" poster="media/sitar.jpg" muted loop playsinline></video><div class="vlabel">Sitar, ambient</div></div>
+  <div class="vframe v3"><video data-src="media/reatmo-drum.mp4" poster="media/reatmo-drum.jpg" muted loop playsinline></video><div class="vlabel">Drums</div></div>
+  <div class="cap"><h3 class="b">New forms of musical expression and exploration</h3><p class="small b">Reatmo in the studio — click a video to hear it.</p></div>
+</section>
+
+<!-- ===================================================== 17 TRAINING -->
+<section class="slide" id="s-train" data-min="1" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone Morpho · custom model training</div><h2>Your sounds. Your instrument.</h2></div>
+  <div class="steps">
+    <div class="st b"><div class="n">01</div><h3>Drop your sounds</h3><p>Field recordings, your modular, your voice. Drag-and-drop, no code, no GPU.</p><canvas class="vis" data-anim="drop" width="500" height="150"></canvas></div>
+    <div class="st b"><div class="n">02</div><h3>We train it</h3><p>A model learns the timbre of your material in the cloud.</p><canvas class="vis" data-anim="train" width="500" height="150"></canvas></div>
+    <div class="st b"><div class="n">03</div><h3>Play it</h3><p>Load it in Morpho. Morph anything into <em>your</em> sound — and keep ownership of it.</p><canvas class="vis" data-anim="playit" width="500" height="150"></canvas></div>
+  </div>
+  <div class="ethic b"><span class="chip">Ethically sourced</span><span class="chip">Fully transparent sources</span><span class="chip">You own your models</span><span class="chip">Artist models: revenue shared with creators</span></div>
+</section>
+
+<!-- ===================================================== 18 AWARDS -->
+<section class="slide" id="s-awards" data-min="0.75" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">Neutone Morpho · recognition</div><h2>Recognised for what it makes possible.</h2></div>
+  <div class="cards">
+    <div class="card b"><div class="badge">Winner</div><div class="k">AI Creative Future Awards</div><h3>Winner</h3><p>For real-time timbre transformation — and for opening up creative expression in workshops with children and artists with disabilities (Tanpopo-no-Ye, Nara).</p></div>
+    <div class="card b"><div class="badge o">2025</div><div class="k">S+T+ARTS Prize 2025 · Ars Electronica / European Commission</div><h3>Nominated</h3><p>Recognised for Morpho's contribution to creativity and inclusion.</p></div>
+  </div>
+  <div class="more b">
+    <div><b>10,000+</b>users in the first year</div>
+    <div><b>CTM · MUTEK</b>workshops</div>
+    <div><b>Accessible</b>any sound is an input — any body can play</div>
+  </div>
+</section>
+
+<!-- ===================================================== 19 LIVE DEMO -->
+<section class="slide dark nofoot" id="s-demo" data-min="1.5" data-notes="">
+  <div class="big"><img src="assets/img/logos/morpho-wordmark.png" alt="neutone morpho"><br><div class="live"><i></i>LIVE</div></div>
+</section>
+
+<!-- ===================================================== 20 DIVIDER NEU -->
+<section class="slide divider has-ui" id="s-div-neu" data-min="0.25" data-notes="">
+  <div class="txt"><div class="eyebrow">Focused experimental devices</div><h1>neu.</h1><p>small and strange instruments.</p></div>
+  <div class="num"><span>03</span></div>
+  <video class="ui" data-src="media/neu-rhythm-ui.mp4" poster="media/neu-rhythm-ui.jpg" muted loop playsinline></video>
+</section>
+
+<!-- ===================================================== 21 NEU RANGE -->
+<section class="slide" id="s-neurange" data-min="0.75" data-notes="">
+  <div class="pad" style="bottom:auto"><div class="eyebrow">The neu. range</div><h2>Experimental devices</h2></div>
+  <div class="cards">
+    <div class="c hl b"><h3>neu.rhythm</h3><div class="k">Max for Live · VST3 · AU</div><p>Learns your drum loops and generates unexpected new grooves in real time.</p></div>
+    <div class="c b"><h3>neu.grains</h3><div class="k">Max for Live</div><p>A neural resynthesizer that rebuilds your audio from the latent grains of other sounds.</p></div>
+    <div class="c b"><h3>neu.vochord</h3><div class="k">Max for Live</div><p>A dual-filter vocoder with pitch-following oscillator and algorithmic chords.</p></div>
+    <div class="c b"><h3>pesto~</h3><div class="k">Max external · free</div><p>Real-time pitch estimation, wrapping Sony CSL's PESTO model.</p></div>
+  </div>
+  <div class="shots b"><img src="assets/img/neu-rhythm-ui.png" alt="neu.rhythm"><img src="assets/img/neu-grains.png" alt="neu.grains"></div>
+</section>
+
+<!-- ===================================================== 22 NEU.RHYTHM -->
+<section class="slide" id="s-neurhythm" data-min="1.5" data-notes="">
+  <div class="lhs">
+    <div class="eyebrow">neu.rhythm</div>
+    <h2>Grooves you've never played — learned from yours.</h2>
+    <p class="b">A MIDI device that learns your drum loops and generates unexpected new grooves in real time.</p>
+  </div>
+  <canvas data-anim="orbit" width="860" height="400"></canvas>
+  <div class="vframe v1"><video data-src="media/neurhythm-drummer.mp4" poster="media/neurhythm-drummer.jpg" muted loop playsinline></video></div>
+  <div class="vframe v2"><video data-src="media/neurhythm-vst.mp4" poster="media/neurhythm-vst.jpg" muted loop playsinline></video></div>
+  <div class="caps"><span>Train it on your playing</span><span>Explore the latent groove space</span></div>
+</section>
+
+<!-- ===================================================== 23 TERRA -->
+<section class="slide terra" id="s-terra" data-min="0.25" data-notes="">
+  <canvas data-anim="topo" class="full"></canvas>
+  <div class="numb">04 — NEW FLAGSHIP</div>
+  <div class="txt"><div class="wm">neutone<span>terra</span></div><p>A drum synth built for exploration.</p></div>
+</section>
+
+<!-- ===================================================== 24 TERRA UI -->
+<section class="slide terra" id="s-terra2" data-min="1.5" data-notes="">
+  <div class="vframe vf"><video data-src="media/terra-capture.mp4" poster="media/terra-capture.jpg" muted loop playsinline></video></div>
+  <div class="rhs">
+    <div class="eyebrow">Neutone Terra</div>
+    <h2>Every drum as a landscape.</h2>
+    <ul>
+      <li class="b"><b>Six pads</b>, one instrument each — every pad gets its own map.</li>
+      <li class="b"><b>Orbits &amp; paths.</b> Drag out an orbit; turn on Drift for patterns that never repeat.</li>
+      <li class="b"><b>Variations.</b> Up to 16 round-robins per pad, cycled six ways, plus Jitter.</li>
+      <li class="b"><b>Neural tuning.</b> Re-render each hit by Brightness, Body, Tail and Transient.</li>
+    </ul>
+    <div class="hood b"><div class="k">UNDER THE HOOD</div>A small flow-matching model + classic synthesis, trained in-house on hundreds of thousands of one-shots. No samples, under 200 MB, every hit rendered in real time on your CPU.</div>
+  </div>
+</section>
+
+<!-- ===================================================== 25 TERRA DATE -->
+<section class="slide terra" id="s-terra3" data-min="1.25" data-notes="">
+  <canvas data-anim="topo" data-variant="soft" class="full"></canvas>
+  <div class="lhs">
+    <div class="k">NEUTONE TERRA</div>
+    <h1>December<br>2026</h1>
+    <p class="open">Early access is open now.</p>
+    <ol>
+      <li><span>1</span>Request free access and join the newsletter</li>
+      <li><span>2</span>Play Terra and send feedback before launch</li>
+      <li><span>3</span>Get it for half price</li>
+    </ol>
+    <div class="cta">neutone.jp/terra</div>
+  </div>
+  <div class="vframe tv"><video data-src="media/terra-trailer.mp4" poster="media/terra-trailer.jpg" playsinline data-sound></video><div class="vlabel">Neutone Terra — Early Access Launch Trailer</div></div>
+</section>
+
+<section class="slide terra nofoot" id="s-terra-demo" data-min="1.5" data-notes="">
+  <canvas data-anim="topo" data-variant="soft" class="full"></canvas>
+  <div class="big"><div class="wm">neutone<span>terra</span></div><div class="live"><i></i>LIVE</div></div>
+</section>
+
+<!-- ===================================================== 26 DIVIDER LYDIA -->
+<section class="slide" id="s-lydia" data-min="0.33" data-notes="">
+  <div class="txt"><div class="numx">05 — Into hardware</div><h1>Project LYDIA</h1><p style="margin-top:20px;font-size:36px">A neural sampling pedal, built with Roland Future Design Lab.</p><img class="rfdl" src="assets/img/logos/rfdl.png" alt="Roland Future Design Lab"></div>
+  <img class="photo" src="assets/img/lydia-phase-2-profile.jpg" alt="Project LYDIA Phase II pedal">
+  <div class="credit">Photo: Roland Future Design Lab</div>
+</section>
+
+<!-- ===================================================== 27 VOYAGE -->
+<section class="slide" id="s-voyage" data-min="1" data-notes="">
+  <div class="pad" style="bottom:auto;right:900px"><div class="eyebrow">Project LYDIA · DIY + AI</div><h2 style="font-size:64px">A trainable neural effect you can touch, twist and tweak.</h2></div>
+  <div class="cols">
+    <div class="col b"><img class="th" src="assets/img/lydia-phase-1.jpg" alt="Project LYDIA Phase I"><div class="k">Phase I · Nov 2025 · ADC Bristol</div><h3>Technology preview</h3><ul><li>Morpho on a Raspberry Pi 5</li><li>Four knobs, two footswitches</li><li>Hundreds of musicians, Bristol to NAMM</li></ul></div>
+    <div class="col b"><img class="th" src="assets/img/lydia-phase-2-screen.jpg" alt="Project LYDIA Phase II screen"><div class="k">Phase II · May 2026 · Superbooth</div><h3>Built from feedback</h3><ul><li>Screen to choose models, map knobs</li><li>Preset memories</li><li>Built-in audio and MIDI</li></ul></div>
+  </div>
+  <div class="vframe big"><video data-src="media/lydia-phase2.mp4" poster="media/lydia-phase2.jpg" muted loop playsinline></video><div class="vlabel">Introducing Project LYDIA Phase II (Roland × Neutone)</div></div>
+  <div class="did b"><div class="k">What we built</div><ul><li>Low-latency timbre transfer engine, compiled for edge hardware</li><li>Custom model training pipeline and dataset curation</li><li>Smart parameterisation of latent space controls</li><li>LCD interface, control scheme and companion web app</li></ul></div>
+  <div class="credit">Photos: Roland Future Design Lab · Video: Neutone</div>
+</section>
+
+<section class="slide" id="s-lydia-yuki" data-min="0.5" data-notes="">
+  <div class="lhs">
+    <div class="eyebrow">Project LYDIA · in the wild</div>
+    <h2>BIGYUKI, trying to make sense of it.</h2>
+    <p class="ctx">Melbourne Electronic Sound Studio (MESS), October 2026: an Erica Synths drum machine running through LYDIA Phase II.</p>
+    <blockquote class="b">“I am having a sound going to this pedal… trying to make sense of it, make the music out of it.”<cite>BIGYUKI</cite></blockquote>
+  </div>
+  <div class="vframe vid"><video data-src="media/lydia-bigyuki.mp4" poster="media/lydia-bigyuki.jpg" playsinline data-sound></video></div>
+  <div class="credit">Video: Fed Square (@fed.square) on Instagram</div>
+</section>
+
+<!-- ===================================================== 28 TANGIBLE -->
+<section class="slide" id="s-tangible" data-min="1" data-notes="">
+  <canvas data-anim="knob" width="1920" height="1080"></canvas>
+  <div class="txt">
+    <div class="eyebrow">Why tangible</div>
+    <h2>The future of music tools is crafted controls that steer neural models.</h2>
+    <ul>
+      <li class="b"><b>Live.</b> Real-time, on stage, no render button.</li>
+      <li class="b"><b>Embodied.</b> A hand on a knob, not a prompt in a box.</li>
+      <li class="b"><b>Misusable.</b> User customizable, open platform, hackable</li>
+    </ul>
+  </div>
+  <div class="hint">↻ drag the knob</div>
+</section>
+
+<!-- ===================================================== 29 CLOSE -->
+<section class="slide" id="s-close" data-min="0.83" data-notes="">
+  <canvas data-anim="latent" data-variant="close" class="full"></canvas>
+  <div class="txt">
+    <div class="eyebrow">New sounds, latent possibilities.</div>
+    <h1>Go break them.</h1>
+    <div class="qs">What can we unlock that wasn't possible before?<br>Which genres will you invent?<br>What will you misuse them for?</div>
+  </div>
+  <div class="contact">
+    <div><span>Web</span>neutone.jp</div>
+    <div><span>Social</span>@neutone_jp</div>
+    <div><span>Talk to us</span>contact@neutone.jp</div>
+  </div>
+  <div class="qr"><img src="assets/img/qr-neutone.png" alt="QR code for neutone.jp"><div>neutone.jp</div></div>
+</section>
+
+</div></div>
+<div id="blackout"></div>
+<div id="hint">← → navigate · F fullscreen · S speaker view · O overview · M mute · P 808 · B black</div>
+
+<script>
+/* ============================================================
+   Neutone deck engine (vanilla)
+   ============================================================ */
+(() => {
+const qs = new URLSearchParams(location.search);
+const PREVIEW = qs.has('preview');
+const PRESENTER = qs.has('presenter');
+if (PRESENTER) return; // presenter UI is built by a separate script block below
+if (qs.has('clean')) document.body.classList.add('clean'); // canvas-only render, used to export animation stills
+
+const deck = document.getElementById('deck');
+const slides = [...document.querySelectorAll('.slide')];
+const N = slides.length;
+let cur = 0, step = 0;
+let presenterWin = null;
+
+// footer injection
+slides.forEach((s, i) => {
+  const f = document.createElement('div');
+  f.className = 'foot';
+  f.innerHTML = `<img src="assets/img/logos/neutone-logo.png" alt="neutone"><span>${i + 1}</span>`;
+  s.appendChild(f);
+  s.addEventListener('click', e => { if (document.body.classList.contains('overview')) { go(i, 0); toggleOverview(); } });
+});
+
+// scale stage
+function fit() {
+  if (document.body.classList.contains('overview')) return;
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  deck.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+const builds = s => [...s.querySelectorAll('.b, [data-circle]')].filter(el => !el.matches('[data-circle]') || !el.closest('.b'));
+
+function render(dirFwd = true) {
+  slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+  const s = slides[cur];
+  const bs = builds(s);
+  bs.forEach((b, k) => b.classList.toggle('on', k < step));
+  // circled marks that are inside a revealed build animate with it
+  s.querySelectorAll('.b [data-circle]').forEach(c => c.classList.toggle('on', c.closest('.b').classList.contains('on')));
+  location.replace('#/' + (cur + 1) + (step ? '.' + step : ''));
+  media(); anims();
+  sync();
+}
+
+function next() {
+  const bs = builds(slides[cur]);
+  if (step < bs.length) { step++; render(); }
+  else if (cur < N - 1) { cur++; step = 0; render(); }
+}
+function prev() {
+  if (step > 0) { step--; render(); }
+  else if (cur > 0) { cur--; step = builds(slides[cur]).length; render(); }
+}
+function go(i, st = 0) { cur = Math.max(0, Math.min(N - 1, i)); step = st; render(); }
+
+/* ---------- media ---------- */
+let muted = false;
+function media() {
+  slides.forEach((s, i) => {
+    s.querySelectorAll('video').forEach(v => {
+      if (i === cur && !PREVIEW) {
+        if (!v.src && v.dataset.src) { v.src = v.dataset.src; }
+        if (v.hasAttribute('data-sound')) v.muted = muted;
+        const gate = v.closest('.b');
+        if (gate && !gate.classList.contains('on')) { if (!v.paused) v.pause(); v.currentTime = 0; }  // not revealed yet
+        else v.play().catch(() => {});
+      } else if (i === cur && PREVIEW) {
+        // preview frames show poster only
+      } else {
+        if (!v.paused) v.pause();
+        if (Math.abs(i - cur) > 1 && v.src) { v.removeAttribute('src'); v.load(); }
+      }
+    });
+    // preload neighbours
+    if (Math.abs(i - cur) === 1 && !PREVIEW) s.querySelectorAll('video[data-src]').forEach(v => { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } });
+  });
+  // studies slide: unmute the first video by default
+  const s = slides[cur];
+  if (s.id === 's-studies' && !PREVIEW) { const vs = s.querySelectorAll('video'); vs.forEach((v, k) => v.muted = k !== 0 || muted); }
+}
+document.querySelectorAll('.vframe video').forEach(v => v.addEventListener('click', e => {
+  e.stopPropagation();
+  const vs = v.closest('.slide').querySelectorAll('video');
+  const solo = v.muted;
+  vs.forEach(o => o.muted = true);
+  v.muted = !solo;
+  if (v.paused) v.play();
+}));
+function toggleMute() {
+  const vs = [...slides[cur].querySelectorAll('video')];
+  if (!vs.length) return;
+  const anyOn = vs.some(v => !v.muted);
+  if (anyOn) vs.forEach(v => v.muted = true);
+  else { (vs.find(v => v.hasAttribute('data-sound')) || vs[vs.length - 1]).muted = false; }
+  muted = anyOn;
+}
+
+/* ---------- animations registry ---------- */
+const A = window.NeutoneAnims = {};
+const running = new Map();
+function anims() {
+  running.forEach((inst, el) => { if (!slides[cur].contains(el)) { inst.stop && inst.stop(); running.delete(el); } });
+  slides[cur].querySelectorAll('canvas[data-anim]').forEach(el => {
+    if (running.has(el)) return;
+    const f = A[el.dataset.anim];
+    if (!f) return;
+    if (!el._inst) el._inst = f(el, el.dataset.variant);
+    el._inst.start && el._inst.start();
+    running.set(el, el._inst);
+    if (PREVIEW) { const inst = el._inst; setTimeout(() => inst.stop && inst.stop(), 400); }
+  });
+}
+
+/* ---------- overview ---------- */
+function toggleOverview() {
+  document.body.classList.toggle('overview');
+  if (!document.body.classList.contains('overview')) fit();
+  else { deck.style.transform = 'none'; slides[cur].scrollIntoView({ block: 'center' }); }
+}
+
+/* ---------- presenter sync ---------- */
+function sync() {
+  const msg = { type: 'neutone-deck', cur, step, N, builds: builds(slides[cur]).length };
+  if (presenterWin && !presenterWin.closed) presenterWin.postMessage(msg, '*');
+  if (window.opener && PREVIEW === false) { try { window.opener.postMessage(msg, '*'); } catch (e) {} }
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'neutone-cmd') {
+    if (d.cmd === 'next') next();
+    if (d.cmd === 'prev') prev();
+    if (d.cmd === 'go') go(d.cur, d.step || 0);
+    if (d.cmd === 'hello') sync();
+  }
+  if (d.type === 'neutone-preview' && PREVIEW) go(d.cur, d.step);
+});
+
+/* ---------- keys ---------- */
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(N - 1);
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (k === 'o' || k === 'O' || k === 'Escape' && document.body.classList.contains('overview')) toggleOverview();
+  else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('black');
+  else if (k === 'm' || k === 'M') toggleMute();
+  else if (k === 'p' || k === 'P') document.dispatchEvent(new CustomEvent('toggle808'));
+  else if (k === 's' || k === 'S') {
+    presenterWin = window.open(location.pathname + '?presenter', 'neutone-presenter', 'width=1400,height=860');
+    setTimeout(sync, 800);
+  }
+  else if (k === '?' || k === 'h') { const h = document.getElementById('hint'); h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 3000); }
+});
+let idle; addEventListener('mousemove', () => { document.body.classList.remove('hide-cursor'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('hide-cursor'), 2500); });
+
+// initial
+const m = location.hash.match(/#\/(\d+)(?:\.(\d+))?/);
+if (m) go(+m[1] - 1, +(m[2] || 0)); else go(0);
+if (!PREVIEW) { const h = document.getElementById('hint'); h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 4000); }
+if (PREVIEW) document.getElementById('hint').remove();
+window.__deck = { go, next, prev, refresh: () => anims() };
+})();
+</script>
+
+<script>
+/* ============================================================
+   Animations — all canvas, brand-monochrome, paused off-slide
+   ============================================================ */
+(() => {
+const A = window.NeutoneAnims || (window.NeutoneAnims = {});
+const INK = '#1b1b1b', BG = '#EFEFEF';
+
+// --- small value-noise ---
+function hash(i, j, k) { let h = (i * 374761393 + j * 668265263 + k * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967295; }
+const sm = t => t * t * (3 - 2 * t);
+function noise3(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = sm(x - xi), yf = sm(y - yi), zf = sm(z - zi);
+  const l = (a, b, t) => a + (b - a) * t;
+  const c = (a, b, d) => hash(xi + a, yi + b, zi + d);
+  return l(l(l(c(0,0,0), c(1,0,0), xf), l(c(0,1,0), c(1,1,0), xf), yf), l(l(c(0,0,1), c(1,0,1), xf), l(c(0,1,1), c(1,1,1), xf), yf), zf);
+}
+const fbm = (x, y, z) => noise3(x, y, z) * .6 + noise3(x * 2.1, y * 2.1, z * 1.3) * .28 + noise3(x * 4.3, y * 4.3, z * 1.7) * .12;
+
+function loop(draw) {
+  let raf = 0, t0 = 0, last = 0;
+  const f = now => { if (!t0) t0 = now; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; draw((now - t0) / 1000, dt); raf = requestAnimationFrame(f); };
+  return { start() { if (!raf) { last = 0; raf = requestAnimationFrame(f); } }, stop() { cancelAnimationFrame(raf); raf = 0; } };
+}
+function hidpi(c) {
+  const w = c.width, h = c.height, r = Math.min(2, window.devicePixelRatio || 1);
+  if (!c._hd) { c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = w * r; c.height = h * r; c._hd = { w, h, r }; }
+  const x = c.getContext('2d'); x.setTransform(c._hd.r, 0, 0, c._hd.r, 0, 0); return [x, c._hd.w, c._hd.h];
+}
+
+/* ---- 1. latent field: breathing dot + drifting particles ---- */
+A.latent = (c, variant) => {
+  if (!c.getAttribute('width')) { c.width = 1920; c.height = 1080; }
+  const [x, W, H] = hidpi(c);
+  const cx = variant === 'close' ? 1640 : 1440, cy = variant === 'close' ? 440 : 430, ring = variant === 'close' ? 250 : 330;
+  const P = Array.from({ length: 900 }, (_, i) => { const a = Math.random() * Math.PI * 2, r = 160 + Math.random() * 560; return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, a: Math.random(), s: .6 + Math.random() * 1.8 }; });
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
+  return loop((t) => {
+    x.fillStyle = 'rgba(239,239,239,0.16)'; x.fillRect(0, 0, W, H);
+    for (const p of P) {
+      const ang = fbm(p.x * .0022, p.y * .0022, t * .12) * Math.PI * 4;
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1;
+      // swirl around the dot, gentle pull to a ring
+      const pull = (d - ring) * -.0025;
+      p.x += Math.cos(ang) * .9 * p.s + (-dy / d) * .55 + dx / d * pull;
+      p.y += Math.sin(ang) * .9 * p.s + (dx / d) * .55 + dy / d * pull;
+      if (d < 130 || d > 900) { const a = Math.random() * 6.283, r = 200 + Math.random() * 520; p.x = cx + Math.cos(a) * r; p.y = cy + Math.sin(a) * r; }
+      x.fillStyle = `rgba(27,27,27,${.18 + p.a * .5})`;
+      x.beginPath(); x.arc(p.x, p.y, p.s * 1.1, 0, 6.283); x.fill();
+    }
+    const R = 118 + Math.sin(t * 1.3) * 7 + Math.sin(t * 3.1) * 2;
+    x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.fill();
+  });
+};
+
+/* ---- 2. 808 sequencer with WebAudio ---- */
+A.seq808 = (c) => {
+  const [x, W, H] = hidpi(c);
+  const rows = ['BD', 'SD', 'CH', 'CP'];
+  const pat = [
+    [1,0,0,0, 0,0,0,0, 0,0,1,0, 0,0,0,0],
+    [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    [1,0,1,0, 1,0,1,0, 1,0,1,1, 1,0,1,0],
+    [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,1]];
+  const bpm = 96, stepDur = 60 / bpm / 4;
+  let ac = null, playing = false, nextT = 0, sched = 0, stepN = 0, timer = null;
+  const btn = document.getElementById('play808');
+  function noiseBuf() { const b = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+  let nb;
+  function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(46, t + .09); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.6); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1.7); }
+  function snare(t) { const n = ac.createBufferSource(); n.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; const g = ac.createGain(); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); n.connect(f).connect(g).connect(ac.destination); n.start(t); n.stop(t + .2);
+    const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'triangle'; o.frequency.value = 185; g2.gain.setValueAtTime(.35, t); g2.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + .13); }
+  function hat(t) { const n = ac.createBufferSource(); n.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7500; const g = ac.createGain(); g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + .045); n.connect(f).connect(g).connect(ac.destination); n.start(t); n.stop(t + .06); }
+  function clap(t) { [0, .011, .022, .035].forEach((o, i) => { const n = ac.createBufferSource(); n.buffer = nb; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.2; const g = ac.createGain(); const d = i === 3 ? .2 : .02; g.gain.setValueAtTime(.4, t + o); g.gain.exponentialRampToValueAtTime(.001, t + o + d); n.connect(f).connect(g).connect(ac.destination); n.start(t + o); n.stop(t + o + d + .01); }); }
+  const voices = [kick, snare, hat, clap];
+  function tick() { while (nextT < ac.currentTime + .12) { const s = sched % 16; pat.forEach((r, i) => r[s] && voices[i](nextT)); nextT += stepDur; sched++; } }
+  function toggle() {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); nb = noiseBuf(); }
+    playing = !playing;
+    if (playing) { ac.resume(); nextT = ac.currentTime + .05; sched = 0; tstart = performance.now() + 50; timer = setInterval(tick, 25); }
+    else clearInterval(timer);
+    btn.classList.toggle('on', playing); btn.textContent = playing ? '■ stop' : '▶ play';
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  document.addEventListener('toggle808', () => { if (c.closest('.slide').classList.contains('active')) toggle(); });
+  let tstart = performance.now();
+  // Step keys 1–16 on the photo (fractions of the image): LED centres and key bounds.
+  const kx = j => (.2733 + j * .03667) * W, ledY = .7847 * H, kTop = .7737 * H, kH = .078 * H, kW = .0256 * W;
+  const L = loop((t) => {
+    x.clearRect(0, 0, W, H);
+    if (!playing) {
+      // idle: step 1 LED breathes, inviting a press
+      const a = .35 + .35 * Math.sin(t * 3);
+      const g = x.createRadialGradient(kx(0), ledY, 0, kx(0), ledY, 16);
+      g.addColorStop(0, `rgba(255,60,30,${a})`); g.addColorStop(1, 'rgba(255,60,30,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(kx(0), ledY, 16, 0, 6.283); x.fill();
+      return;
+    }
+    const pos = Math.max(0, (performance.now() - tstart) / 1000 / stepDur);
+    const s = Math.floor(pos) % 16, ph = pos % 1;
+    const hits = pat.reduce((n, r) => n + r[s], 0);
+    // key highlight
+    x.fillStyle = `rgba(255,255,255,${.28 + hits * .08})`;
+    x.fillRect(kx(s) - kW / 2, kTop, kW, kH);
+    // glowing LED
+    const R = 14 + hits * 5 * (1 - ph);
+    const g = x.createRadialGradient(kx(s), ledY, 0, kx(s), ledY, R);
+    g.addColorStop(0, 'rgba(255,240,220,1)'); g.addColorStop(.25, 'rgba(255,70,30,.95)'); g.addColorStop(1, 'rgba(255,70,30,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(kx(s), ledY, R, 0, 6.283); x.fill();
+    // kick hit: soft orange pulse over the whole step row
+    if (pat[0][s]) { x.fillStyle = `rgba(255,106,26,${.18 * (1 - ph)})`; x.fillRect(kx(0) - kW, kTop - 8, kx(15) - kx(0) + kW * 2, kH + 16); }
+  });
+  return { start: L.start, stop() { L.stop(); if (playing) toggle(); } };
+};
+
+/* ---- 3. morph waveform ---- */
+A.morph = (c) => {
+  const [x, W, H] = hidpi(c);
+  const styles = [['voice', 'taiko'], ['beatbox', 'choir'], ['guitar', 'old radio'], ['drums', 'African drums'], ['synth', 'strings']];
+  const inEl = document.getElementById('morph-in'), outEl = document.getElementById('morph-out');
+  let si = -1;
+  const env = u => { let e = 0; for (let k = 0; k < 4; k++) { const c0 = ((k * .27 + .1) % 1); const d = ((u - c0) % 1 + 1) % 1; e += Math.exp(-d * 9) * (d < .5 ? 1 : 0) * (.6 + .4 * Math.sin(k * 3.1 + 1)); } return Math.min(1, e); };
+  return loop((t) => {
+    const idx = Math.floor(t / 3.2) % styles.length;
+    if (idx !== si) { si = idx; inEl.textContent = styles[idx][0]; outEl.textContent = styles[idx][1]; }
+    x.clearRect(0, 0, W, H);
+    const cy = H / 2, cx = W / 2, R = 70, L0 = 120, L1 = cx - R - 40, R0 = cx + R + 40, R1 = W - 120;
+    // input: noisy, jagged carrier
+    x.strokeStyle = '#9a9a9a'; x.lineWidth = 2; x.beginPath();
+    for (let px = L0; px <= L1; px += 2) { const u = (px - L0) / (L1 - L0) * .5 + t * .18; const e = env(u); const car = Math.sin(u * 260) * .5 + (noise3(px * .08, t * 6, 1) - .5) * 1.4 + Math.sin(u * 777) * .3; const y = cy + car * e * (H * .42); px === L0 ? x.moveTo(px, y) : x.lineTo(px, y); }
+    x.stroke();
+    // output: same envelope (delayed by travel), different carrier per style
+    x.strokeStyle = INK; x.lineWidth = 2.5; x.beginPath();
+    for (let px = R0; px <= R1; px += 2) {
+      const u = (px - R0) / (R1 - R0) * .5 + t * .18 - .62; const e = env(u);
+      let car;
+      switch (idx) {
+        case 0: car = Math.sin(u * 90) * Math.exp(-(((u * 4) % 1)) * 2); break;
+        case 1: car = (Math.sin(u * 140) + Math.sin(u * 141.3 + 1) + Math.sin(u * 210)) / 2.2; break;
+        case 2: car = Math.sign(Math.sin(u * 220)) * .6 + (noise3(px * .3, t * 9, 2) - .5) * .9; break;
+        case 3: car = Math.sin(u * 60 + Math.sin(u * 7) * 3) * .9; break;
+        default: car = Math.sin(u * 180) * .7 + Math.sin(u * 360 + 1) * .25;
+      }
+      const y = cy + car * e * (H * .42); px === R0 ? x.moveTo(px, y) : x.lineTo(px, y);
+    }
+    x.stroke();
+    // centre dot pulses with current envelope at the dot
+    const ec = env(.5 + t * .18 - .0);
+    x.fillStyle = INK; x.beginPath(); x.arc(cx, cy, R + ec * 14, 0, 6.283); x.fill();
+    x.strokeStyle = 'rgba(27,27,27,.25)'; x.lineWidth = 1.5; x.setLineDash([4, 8]);
+    x.beginPath(); x.moveTo(L1 + 6, cy); x.lineTo(cx - R - 6, cy); x.moveTo(cx + R + 6, cy); x.lineTo(R0 - 6, cy); x.stroke(); x.setLineDash([]);
+  });
+};
+
+/* ---- 4. training mini-visuals ---- */
+A.drop = (c) => { const [x, W, H] = hidpi(c); return loop((t) => { x.clearRect(0, 0, W, H); for (let i = 0; i < 5; i++) { const ph = ((t * .45 + i / 5) % 1); const y = -20 + ph * (H - 30); const xx = 40 + i * 90; x.globalAlpha = Math.min(1, (1 - ph) * 3); x.strokeStyle = INK; x.lineWidth = 2; x.strokeRect(xx, y, 60, 40); x.beginPath(); for (let k = 0; k < 50; k += 3) { const a = Math.sin(k * .6 + i) * (6 + 6 * Math.sin(k * .2)); x.moveTo(xx + 5 + k, y + 20 - a); x.lineTo(xx + 5 + k, y + 20 + a); } x.stroke(); } x.globalAlpha = 1; x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, H - 8, W, 8); }); };
+A.train = (c) => { const [x, W, H] = hidpi(c); const pts = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H, tx: 0, ty: 0 })); pts.forEach((p, i) => { const a = i / 140 * 6.283 * 3; const r = 20 + (i % 47); p.tx = W / 2 + Math.cos(a) * r * 2.2; p.ty = H / 2 + Math.sin(a) * r * .9; }); return loop((t) => { x.clearRect(0, 0, W, H); const k = (Math.sin(t * .8) + 1) / 2; pts.forEach(p => { const px = p.x + (p.tx - p.x) * k, py = p.y + (p.ty - p.y) * k; x.fillStyle = `rgba(27,27,27,${.3 + .6 * k})`; x.beginPath(); x.arc(px, py, 2.6, 0, 6.283); x.fill(); }); }); };
+A.playit = (c) => { const [x, W, H] = hidpi(c); return loop((t) => { x.clearRect(0, 0, W, H); x.fillStyle = INK; x.beginPath(); x.arc(70, H / 2, 46 + Math.sin(t * 3) * 4, 0, 6.283); x.fill(); x.strokeStyle = INK; x.lineWidth = 2.5; x.beginPath(); for (let px = 140; px < W - 10; px += 2) { const u = px * .03 - t * 4; const e = Math.max(0, Math.sin(px * .012 - t * 1.5)); const y = H / 2 + Math.sin(u) * 50 * e * Math.sin(u * .27); px === 140 ? x.moveTo(px, y) : x.lineTo(px, y); } x.stroke(); }); };
+
+/* ---- 5. neu.rhythm latent orbit ---- */
+A.orbit = (c) => {
+  const [x, W, H] = hidpi(c);
+  const rnd = (s => () => (s = Math.imul(s ^ s >>> 15, 2246822507) + 0x6D2B79F5 | 0, ((s ^ s >>> 13) >>> 0) / 4294967295))(7);
+  const pts = Array.from({ length: 11 }, () => { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * .85; return { x: Math.cos(a) * r, y: Math.sin(a) * r, p: Array.from({ length: 6 }, (_, row) => Array.from({ length: 16 }, (_, k) => rnd() < [.32, .22, .55, .18, .28, .14][row] + (k % 4 === 0 && row === 0 ? .4 : 0) ? 1 : 0)) }; });
+  const cols = ['#5fd38d', '#5fd38d', '#e8d34a', '#e8d34a', '#f19a3e', '#e5534b'];
+  return loop((t) => {
+    x.fillStyle = '#1d1f22'; x.fillRect(0, 0, W, H);
+    const R = 160, ox = 200, oy = H / 2;
+    x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 1.5; x.beginPath(); x.arc(ox, oy, R, 0, 6.283); x.stroke();
+    x.beginPath(); x.arc(ox, oy, R * .5, 0, 6.283); x.stroke();
+    const cxp = Math.sin(t * .37) * .7 * Math.cos(t * .13), cyp = Math.sin(t * .29 + 1) * .7;
+    let best = null, bd = 9, w = [];
+    pts.forEach(p => { const d = Math.hypot(p.x - cxp, p.y - cyp); w.push(Math.exp(-d * d * 18)); if (d < bd) { bd = d; best = p; } x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(ox + p.x * R, oy + p.y * R, 3.2, 0, 6.283); x.fill(); });
+    x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(ox + cxp * R, oy + cyp * R, 9, 0, 6.283); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(ox + cxp * R, oy + cyp * R, 3, 0, 6.283); x.fill();
+    // grid: blended pattern
+    const gx = 420, gy = 60, cw = (W - gx - 30) / 16, rh = (H - 120) / 6;
+    const sum = w.reduce((a, b) => a + b, 0) || 1;
+    const play = Math.floor(t * 6.4) % 16;
+    for (let r = 0; r < 6; r++) for (let k = 0; k < 16; k++) {
+      let v = 0; pts.forEach((p, i) => v += p.p[r][k] * w[i]); v /= sum;
+      const px = gx + k * cw + cw / 2, py = gy + r * rh + rh / 2;
+      x.strokeStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(gx, py); x.lineTo(W - 30, py); x.stroke();
+      if (v > .18) { x.globalAlpha = Math.min(1, .25 + v); x.fillStyle = cols[r]; x.beginPath(); x.arc(px, py, (k === play ? 11 : 8) * Math.min(1, .5 + v), 0, 6.283); x.fill(); x.globalAlpha = 1; }
+    }
+    x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(gx + play * cw, gy - 20, cw, H - 80);
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '300 16px Outfit'; x.fillText('latent groove space', ox - 62, H - 18); x.fillText('generated MIDI', gx, H - 18);
+  });
+};
+
+/* ---- 6. Terra topographic dot-matrix ---- */
+A.topo = (c, variant) => {
+  if (!c.getAttribute('width')) { c.width = 1920; c.height = 1080; }
+  const r = 1; const W = 1920, H = 1080; c.width = W; c.height = H; c.style.width = '100%'; c.style.height = '100%';
+  const x = c.getContext('2d');
+  const step = variant === 'soft' ? 16 : 14;
+  const cols = ['#20291f', '#33453a', '#56725e', '#86a48e', '#b2c8b6', '#dfe6c6'];
+  return loop((t) => {
+    x.fillStyle = '#171c19'; x.fillRect(0, 0, W, H);
+    const z = t * .06;
+    for (let gy = step / 2; gy < H; gy += step) for (let gx = step / 2; gx < W; gx += step) {
+      const v = fbm(gx * .0016 + 3, gy * .0016 + 7, z);
+      const lv = Math.max(0, Math.min(5, Math.floor((v - .3) * 15)));
+      if (lv === 0) continue;
+      const contour = v > .3 && Math.abs(((v - .3) * 15) % 1 - .5) > .44;
+      x.fillStyle = contour ? '#e7e9cf' : cols[lv];
+      const s = contour ? 2.2 : 1 + lv * .9;
+      x.fillRect(gx - s / 2, gy - s / 2, s, s);
+    }
+    // wandering cursor
+    const px = W * (.62 + .2 * Math.sin(t * .21)), py = H * (.45 + .22 * Math.sin(t * .17 + 1.3));
+    x.strokeStyle = '#e7e9cf'; x.lineWidth = 2; x.beginPath(); x.arc(px, py, 22, 0, 6.283); x.stroke();
+    x.beginPath(); x.arc(px, py, 8, 0, 6.283); x.stroke();
+    x.globalAlpha = .4; x.beginPath(); x.moveTo(px - 60, py); x.lineTo(px - 30, py); x.moveTo(px + 30, py); x.lineTo(px + 60, py); x.moveTo(px, py - 60); x.lineTo(px, py - 30); x.moveTo(px, py + 30); x.lineTo(px, py + 60); x.stroke(); x.globalAlpha = 1;
+    if (variant !== 'soft') { x.fillStyle = 'rgba(231,233,207,.6)'; x.font = '300 18px Outfit'; x.fillText(`KICK  ·  x ${(px / W).toFixed(3)}  y ${(py / H).toFixed(3)}`, px + 34, py - 30); }
+  });
+};
+
+/* ---- 7. knob → latent ---- */
+A.knob = (c) => {
+  const [x, W, H] = hidpi(c);
+  const kx = 1250, ky = 640, kr = 120;
+  let ang = -.6, target = null, dragging = false, lastUser = -99, tNow = 0;
+  const toLocal = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  c.style.cursor = 'grab';
+  c.addEventListener('pointerdown', e => { const [px, py] = toLocal(e); if (Math.hypot(px - kx, py - ky) < kr * 1.6) { dragging = true; c.setPointerCapture(e.pointerId); e.stopPropagation(); } });
+  c.addEventListener('pointermove', e => { if (!dragging) return; const [px, py] = toLocal(e); let a = Math.atan2(py - ky, px - kx) + Math.PI / 2; if (a > Math.PI) a -= 2 * Math.PI; ang = Math.max(-2.4, Math.min(2.4, a)); lastUser = tNow; });
+  c.addEventListener('pointerup', () => dragging = false);
+  c.addEventListener('click', e => e.stopPropagation());
+  const field = Array.from({ length: 420 }, (_, i) => ({ x: 1480 + (Math.random() - .5) * 560, y: 330 + (Math.random() - .5) * 300 }));
+  const path = u => [1480 + Math.sin(u * 2.1) * 230 + Math.sin(u * 5) * 30, 330 + Math.cos(u * 1.4) * 110 + Math.sin(u * 3.3) * 20];
+  return loop((t) => {
+    tNow = t;
+    if (!dragging && t - lastUser > 4) ang += (Math.sin(t * .5) * 1.9 - ang) * .02;
+    const u = ang;
+    x.clearRect(0, 0, W, H);
+    // latent field
+    field.forEach(p => { x.fillStyle = 'rgba(27,27,27,.18)'; x.fillRect(p.x, p.y, 2.5, 2.5); });
+    x.strokeStyle = 'rgba(27,27,27,.25)'; x.setLineDash([3, 7]); x.lineWidth = 1.5; x.beginPath();
+    for (let v = -2.4; v <= 2.4; v += .02) { const [px, py] = path(v); v === -2.4 ? x.moveTo(px, py) : x.lineTo(px, py); } x.stroke(); x.setLineDash([]);
+    const [lx, ly] = path(u);
+    x.fillStyle = INK; x.beginPath(); x.arc(lx, ly, 14, 0, 6.283); x.fill();
+    x.strokeStyle = INK; x.lineWidth = 1.5; x.beginPath(); x.arc(lx, ly, 28 + Math.sin(t * 4) * 3, 0, 6.283); x.stroke();
+    x.fillStyle = '#8b8b8b'; x.font = '300 18px Outfit'; x.fillText('latent space', 1220, 150);
+    // link knob → point
+    x.strokeStyle = 'rgba(27,27,27,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(kx, ky - kr - 10); x.bezierCurveTo(kx, ky - 260, lx - 100, ly + 120, lx, ly + 30); x.stroke();
+    // knob (pedal-style)
+    x.fillStyle = 'rgba(0,0,0,.08)'; x.beginPath(); x.arc(kx + 6, ky + 10, kr, 0, 6.283); x.fill();
+    x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(kx, ky, kr, 0, 6.283); x.fill();
+    for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283 + u; x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; x.beginPath(); x.moveTo(kx + Math.cos(a) * (kr - 10), ky + Math.sin(a) * (kr - 10)); x.lineTo(kx + Math.cos(a) * (kr - 2), ky + Math.sin(a) * (kr - 2)); x.stroke(); }
+    x.fillStyle = '#3a3a3a'; x.beginPath(); x.arc(kx, ky, kr * .72, 0, 6.283); x.fill();
+    const ia = u - Math.PI / 2; x.strokeStyle = '#EFEFEF'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(kx + Math.cos(ia) * 20, ky + Math.sin(ia) * 20); x.lineTo(kx + Math.cos(ia) * (kr * .66), ky + Math.sin(ia) * (kr * .66)); x.stroke(); x.lineCap = 'butt';
+    for (let k = 0; k <= 10; k++) { const a = -2.4 + k * .48 - Math.PI / 2; x.strokeStyle = '#8b8b8b'; x.lineWidth = 2; x.beginPath(); x.moveTo(kx + Math.cos(a) * (kr + 14), ky + Math.sin(a) * (kr + 14)); x.lineTo(kx + Math.cos(a) * (kr + 26), ky + Math.sin(a) * (kr + 26)); x.stroke(); }
+    // waveform driven by latent position
+    const wx0 = 1450, wx1 = 1800, wy = 640;
+    x.strokeStyle = INK; x.lineWidth = 2.5; x.beginPath();
+    for (let px = wx0; px <= wx1; px += 2) { const s = (px - wx0) * .05; const a = (Math.sin(s * (1 + (u + 2.4) * .6) - t * 8) * (1 - Math.abs(u) / 3) + Math.sign(Math.sin(s * 3 - t * 5)) * Math.max(0, u) * .25 + (noise3(px * .1, t * 5, 0) - .5) * Math.max(0, -u) * .8); const y = wy + a * 70 * Math.sin((px - wx0) / (wx1 - wx0) * Math.PI); px === wx0 ? x.moveTo(px, y) : x.lineTo(px, y); }
+    x.stroke();
+    x.fillStyle = '#8b8b8b'; x.fillText('sound', wx0, wy + 110);
+  });
+};
+})();
+</script>
+
+<script>window.__deck && window.__deck.refresh();</script>
+<script>
+/* ============================================================
+   Presenter view  (index.html?presenter — opened with "S")
+   ============================================================ */
+(() => {
+if (!new URLSearchParams(location.search).has('presenter')) return;
+const slides = [...document.querySelectorAll('.slide')].map(s => ({ id: s.id, notes: (s.dataset.notes || '').trim(), min: parseFloat(s.dataset.min || '1') }));
+document.title = 'Speaker view: Neutone at IRCAM';
+document.head.insertAdjacentHTML('beforeend', `<style>
+  html,body{background:#111;color:#eee;overflow:hidden}
+  #viewport,#hint,#blackout{display:none!important}
+  .pv{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:18px;padding:18px;height:100vh;font-family:Outfit,system-ui}
+  .frames{display:flex;flex-direction:column;gap:14px}
+  .fr{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+  .fr iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+  .fr.next{width:62%}
+  .lbl{font-size:13px;color:#888;margin:4px 0}
+  .top{grid-column:1/3;display:flex;gap:40px;align-items:baseline;font-size:20px;color:#bbb}
+  .top b{font-size:44px;color:#fff;font-weight:400;font-variant-numeric:tabular-nums}
+  .top .ok{color:#7ad38b}.top .late{color:#ff7a59}
+  .notes{font-size:24px;line-height:1.45;white-space:pre-wrap;overflow:auto;color:#eee;font-weight:300;padding-right:10px}
+  button{background:#333;color:#eee;border:0;padding:8px 16px;border-radius:6px;font:16px Outfit;cursor:pointer}
+</style>`);
+document.body.insertAdjacentHTML('beforeend', `<div class="pv">
+  <div class="top"><div>elapsed <b id="el">00:00</b></div><div>slide <b id="sn">1</b>/<span>${slides.length}</span></div><div>planned <b id="pl">00:00</b></div><div id="delta"></div><div style="margin-left:auto"><button id="tgo">start / pause timer</button> <button id="trs">reset</button></div></div>
+  <div class="frames"><div class="lbl">current</div><div class="fr" id="f1"><iframe src="${location.pathname}?preview#/1"></iframe></div><div class="lbl">next</div><div class="fr next" id="f2"><iframe src="${location.pathname}?preview#/2"></iframe></div></div>
+  <div class="notes" id="notes"></div></div>`);
+const [i1, i2] = document.querySelectorAll('.pv iframe');
+function scale() { document.querySelectorAll('.fr').forEach(f => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1920})`; }); }
+addEventListener('resize', scale); setTimeout(scale, 50);
+let cur = 0, step = 0, running = false, acc = 0, t0 = 0;
+const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function elapsed() { return acc + (running ? (Date.now() - t0) / 1000 : 0); }
+document.getElementById('tgo').onclick = () => { if (running) { acc = elapsed(); running = false; } else { t0 = Date.now(); running = true; } };
+document.getElementById('trs').onclick = () => { acc = 0; t0 = Date.now(); };
+setInterval(() => {
+  const e = elapsed(); document.getElementById('el').textContent = fmt(e);
+  const planned = slides.slice(0, cur).reduce((a, s) => a + s.min * 60, 0);
+  document.getElementById('pl').textContent = fmt(planned);
+  const d = e - planned; const el = document.getElementById('delta');
+  el.innerHTML = running || acc ? `<span class="${d > 30 ? 'late' : 'ok'}">${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} vs plan</span>` : '';
+}, 500);
+function show() {
+  document.getElementById('sn').textContent = cur + 1;
+  document.getElementById('notes').textContent = slides[cur].notes;
+  try { i1.contentWindow.postMessage({ type: 'neutone-preview', cur, step }, '*'); i2.contentWindow.postMessage({ type: 'neutone-preview', cur: Math.min(cur + 1, slides.length - 1), step: 0 }, '*'); } catch (e) {}
+}
+addEventListener('message', e => { const d = e.data || {}; if (d.type === 'neutone-deck') { if (!running && acc === 0 && (d.cur > 0 || d.step > 0)) { t0 = Date.now(); running = true; } cur = d.cur; step = d.step; show(); } });
+const send = (cmd, extra = {}) => window.opener && window.opener.postMessage(Object.assign({ type: 'neutone-cmd', cmd }, extra), '*');
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); send('next'); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); send('prev'); }
+});
+i1.addEventListener('load', () => send('hello')); i2.addEventListener('load', show);
+show();
+})();
+</script>
+
+<!-- public embed: on-screen nav + swipe -->
+<style>
+#pubnav{position:fixed;right:14px;bottom:12px;z-index:70;display:flex;align-items:center;gap:6px;font:13px/1 system-ui;color:#777;opacity:.0;transition:opacity .3s}
+body:hover #pubnav,#pubnav.show{opacity:1}
+#pubnav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:rgba(239,239,239,.85);color:#1b1b1b;font:18px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0}
+#pubnav button:hover{background:#fff}
+#pubnav span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+@media (hover:none){#pubnav{opacity:1}}
+</style>
+<div id="pubnav" aria-label="Slide navigation"><button type="button" id="pubprev" aria-label="Previous">‹</button><span id="pubn"></span><button type="button" id="pubnext" aria-label="Next">›</button></div>
+<script>
+(() => {
+  const d = window.__deck; if (!d) return;
+  const nav = document.getElementById('pubnav'), lab = document.getElementById('pubn');
+  const total = document.querySelectorAll('.slide').length;
+  const upd = () => { const m = location.hash.match(/#\/(\d+)/); lab.textContent = (m ? m[1] : 1) + ' / ' + total; };
+  addEventListener('hashchange', upd); upd(); setInterval(upd, 500);
+  const stop = e => { e.stopPropagation(); e.preventDefault(); window.focus(); };
+  document.getElementById('pubnext').addEventListener('click', e => { stop(e); d.next(); upd(); });
+  document.getElementById('pubprev').addEventListener('click', e => { stop(e); d.prev(); upd(); });
+  addEventListener('pointerdown', () => window.focus());
+  let x0 = null, y0 = 0;
+  addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; nav.classList.add('show'); }, { passive: true });
+  addEventListener('touchend', e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? d.next() : d.prev(); upd(); }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
