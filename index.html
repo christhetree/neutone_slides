@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neutone at IRCAM Forum</title>
+<title>Neutone Slides</title>
 <style>
 @font-face{font-family:"Outfit";src:url("assets/fonts/Outfit-Variable.ttf") format("truetype");font-weight:100 900;font-display:block}
 
@@ -1231,7 +1231,7 @@ A.knob = (c) => {
 (() => {
 if (!new URLSearchParams(location.search).has('presenter')) return;
 const slides = [...document.querySelectorAll('.slide')].map(s => ({ id: s.id, notes: (s.dataset.notes || '').trim(), min: parseFloat(s.dataset.min || '1') }));
-document.title = 'Speaker view: Neutone at IRCAM';
+document.title = 'Speaker view: Neutone Slides';
 document.head.insertAdjacentHTML('beforeend', `<style>
   html,body{background:#111;color:#eee;overflow:hidden}
   #viewport,#hint,#blackout{display:none!important}
